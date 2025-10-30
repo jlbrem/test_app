@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Annotation Form</title>
+  <style>
+    body { font-family: sans-serif; max-width: 500px; margin: 2rem auto; }
+    textarea { width: 100%; height: 100px; }
+    input, button { width: 100%; margin-top: 10px; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h2>Annotation Form</h2>
+  <input id="user" placeholder="Your name">
+  <textarea id="annotation" placeholder="Write your annotation here"></textarea>
+  <button onclick="submitAnnotation()">Submit</button>
+  <p id="status"></p>
+
+  <script>
+    const scriptURL = "YOUR_GOOGLE_SCRIPT_URL_HERE"; // ← paste the URL you copied
+
+    async function submitAnnotation() {
+      const user = document.getElementById("user").value.trim();
+      const annotation = document.getElementById("annotation").value.trim();
+      if (!user || !annotation) {
+        document.getElementById("status").innerText = "Please fill in all fields.";
+        return;
+      }
+
+      const data = {
+        user,
+        text: "Sample text", // you can replace this with the content being annotated
+        annotation
+      };
+
+      document.getElementById("status").innerText = "Submitting...";
+      try {
+        const response = await fetch(scriptURL, {
+          method: "POST",
+          body: JSON.stringify(data),
+          headers: { "Content-Type": "application/json" }
+        });
+        const text = await response.text();
+        document.getElementById("status").innerText = text === "Success"
+          ? "Annotation submitted!"
+          : "Error submitting annotation.";
+        document.getElementById("annotation").value = "";
+      } catch (err) {
+        document.getElementById("status").innerText = "Network error.";
+      }
+    }
+  </script>
+</body>
+</html>
